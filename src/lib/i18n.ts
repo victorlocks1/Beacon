@@ -38,13 +38,12 @@ export const tester = {
     taskGaveUpBody: "Sem problema. Vamos seguir para o próximo passo.",
     thanksTitle: "Obrigado! 🎉",
     thanksBody: "Você concluiu o teste. Pode fechar esta aba.",
-    chromeTitle: "Abra este teste no Chrome",
+    chromeTitle: "Abra este teste em outro navegador",
     chromeBody:
-      "O protótipo deste teste não funciona no navegador Samsung Internet. Toque em Abrir no Chrome para continuar.",
-    chromeOpen: "Abrir no Chrome",
+      "O protótipo deste teste não funciona no navegador Samsung Internet. Escolha outro navegador para continuar:",
     chromeCopy: "Copiar link",
     chromeCopied: "Link copiado",
-    chromeOther: "Não tem o Chrome? Copie o link e cole no Firefox ou no Edge.",
+    chromeOther: "Se o navegador escolhido não estiver instalado, você vai para a loja para instalá-lo. Você também pode copiar o link e colar em outro navegador.",
   },
   es: {
     welcomeTitle: "Prueba de usabilidad",
@@ -82,13 +81,12 @@ export const tester = {
     taskGaveUpBody: "Sin problema. Sigamos con el siguiente paso.",
     thanksTitle: "¡Gracias! 🎉",
     thanksBody: "Completaste la prueba. Puedes cerrar esta pestaña.",
-    chromeTitle: "Abre esta prueba en Chrome",
+    chromeTitle: "Abre esta prueba en otro navegador",
     chromeBody:
-      "El prototipo de esta prueba no funciona en el navegador Samsung Internet. Toca Abrir en Chrome para continuar.",
-    chromeOpen: "Abrir en Chrome",
+      "El prototipo de esta prueba no funciona en el navegador Samsung Internet. Elige otro navegador para continuar:",
     chromeCopy: "Copiar enlace",
     chromeCopied: "Enlace copiado",
-    chromeOther: "¿No tienes Chrome? Copia el enlace y pégalo en Firefox o Edge.",
+    chromeOther: "Si el navegador elegido no está instalado, irás a la tienda para instalarlo. También puedes copiar el enlace y pegarlo en otro navegador.",
   },
 } as const
 

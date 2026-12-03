@@ -8,14 +8,21 @@ export function isSamsungInternet(ua: string | null | undefined): boolean {
   return !!ua && /SamsungBrowser\//i.test(ua)
 }
 
-const CHROME_PLAY_STORE = "https://play.google.com/store/apps/details?id=com.android.chrome"
+/** Navegadores aceitos pelo Figma no Android (testados em 03/12/2026). */
+export const ANDROID_BROWSERS = [
+  { name: "Chrome", pkg: "com.android.chrome" },
+  { name: "Firefox", pkg: "org.mozilla.firefox" },
+  { name: "Edge", pkg: "com.microsoft.emmx" },
+  { name: "Opera", pkg: "com.opera.browser" },
+] as const
 
 /**
- * Link que abre a mesma página no Chrome do Android (intent). Sem o Chrome
- * instalado, leva à página dele na Play Store (nunca volta ao Samsung Internet).
+ * Link que abre a mesma página no navegador `pkg` do Android (intent). Se ele
+ * não estiver instalado, leva à página dele na Play Store (nunca volta ao
+ * Samsung Internet).
  */
-export function chromeIntentUrl(url: string): string {
+export function browserIntentUrl(url: string, pkg: string): string {
   const u = new URL(url)
-  const fallback = encodeURIComponent(CHROME_PLAY_STORE)
-  return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=${u.protocol.replace(":", "")};package=com.android.chrome;S.browser_fallback_url=${fallback};end`
+  const fallback = encodeURIComponent(`https://play.google.com/store/apps/details?id=${pkg}`)
+  return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=${u.protocol.replace(":", "")};package=${pkg};S.browser_fallback_url=${fallback};end`
 }
