@@ -12,6 +12,7 @@ import { SusView } from "@/components/test/sus-view"
 import { FloatingTaskWidget } from "@/components/test/floating-task-widget"
 import { type Step } from "@/components/test/test-runner"
 import { tt, type Lang } from "@/lib/i18n"
+import { OpenInChrome, useIsSamsungInternet } from "@/components/test/open-in-chrome"
 import { type PathStepDef } from "@/lib/path"
 import { frameLayout } from "@/lib/device"
 import { clickScreenPoint, hotspotAt, CLICK_PAIR_MS, DRAG_PX, handledFallbackMs, REACTION_SLACK_MS, type FixedBoxes } from "@/lib/figma-clicks"
@@ -128,6 +129,9 @@ export function FigmaFlowRunner({
   // O Figma não entregou o protótipo (INITIAL_LOAD não chegou): quase sempre é a
   // tela de login/senha do Figma no lugar do protótipo (arquivo não público).
   const [embedBlocked, setEmbedBlocked] = useState(false)
+  // Samsung Internet não carrega o embed do Figma: pede para abrir no Chrome
+  const samsung = useIsSamsungInternet()
+  const [chromeDismissed, setChromeDismissed] = useState(false)
   // o Figma já deu sinal de vida neste carregamento (lido pelo temporizador)
   const embedSignalRef = useRef(false)
   const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -1077,7 +1081,17 @@ export function FigmaFlowRunner({
 
         {/* O protótipo não abriu: avisa, em vez de deixar a pessoa diante de uma
             tela de login/senha do Figma sem entender o que houve */}
-        {embedBlocked && (
+        {samsung && !preview && !embedLoaded && !chromeDismissed && (
+          <div className="absolute inset-0 z-30 flex items-center justify-center bg-surface/95 p-5">
+            <OpenInChrome lang={lang} compact onContinueAnyway={() => setChromeDismissed(true)} />
+          </div>
+        )}
+
+        {embedBlocked && (samsung && !preview ? (
+          <div className="absolute inset-x-3 bottom-3 z-20 rounded-2xl border border-outline-variant bg-surface-container-high p-4 shadow-md">
+            <OpenInChrome lang={lang} compact />
+          </div>
+        ) : (
           <div className="absolute inset-x-3 bottom-3 z-20 rounded-2xl border border-error/30 bg-error-container px-4 py-3 text-body-small text-on-error-container shadow-md">
             {preview ? (
               <>
@@ -1092,7 +1106,7 @@ export function FigmaFlowRunner({
               "O protótipo não carregou. Se aparecer um pedido de login ou de senha, avise quem te enviou este teste."
             )}
           </div>
-        )}
+        ))}
 
         {/* Clique num hotspot reconhecido: barra no topo até a nova tela aparecer */}
         {navigating && (

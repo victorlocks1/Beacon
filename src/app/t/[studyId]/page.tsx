@@ -3,6 +3,8 @@ import { startSessionAction } from "./actions"
 import { SubmitButton } from "@/components/submit-button"
 import { TesterEntryCard } from "@/components/test/tester-entry-card"
 import { tt, type Lang } from "@/lib/i18n"
+import { runsLiveFigma } from "@/lib/figma-access"
+import { SamsungGate } from "@/components/test/open-in-chrome"
 
 export default async function TestEntryPage({
   params,
@@ -19,6 +21,7 @@ export default async function TestEntryPage({
     where: { OR: [{ id: studyId }, { testerCode: studyId }] },
     include: {
       blocks: { where: { type: "mission" } },
+      prototype: { select: { source: true, figmaFileKey: true } },
     },
   })
 
@@ -38,7 +41,9 @@ export default async function TestEntryPage({
   }
 
   const start = startSessionAction.bind(null, study.id, live === "1")
+  const lang = (study.language ?? "pt") as Lang
   return (
+    <SamsungGate lang={lang} live={await runsLiveFigma(study.prototype)}>
     <TesterEntryCard
       lang={(study.language ?? "pt") as Lang}
       welcomeTitle={study.welcomeTitle}
@@ -52,5 +57,6 @@ export default async function TestEntryPage({
         </form>
       }
     />
+    </SamsungGate>
   )
 }

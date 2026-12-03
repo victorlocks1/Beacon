@@ -38,6 +38,13 @@ export const tester = {
     taskGaveUpBody: "Sem problema. Vamos seguir para o próximo passo.",
     thanksTitle: "Obrigado! 🎉",
     thanksBody: "Você concluiu o teste. Pode fechar esta aba.",
+    chromeTitle: "Abra este teste no Chrome",
+    chromeBody:
+      "O navegador Samsung Internet não consegue abrir o protótipo deste teste. Toque no botão abaixo para continuar no Chrome.",
+    chromeOpen: "Abrir no Chrome",
+    chromeCopy: "Copiar link",
+    chromeCopied: "Link copiado",
+    chromeContinue: "Continuar mesmo assim",
   },
   es: {
     welcomeTitle: "Prueba de usabilidad",
@@ -75,6 +82,13 @@ export const tester = {
     taskGaveUpBody: "Sin problema. Sigamos con el siguiente paso.",
     thanksTitle: "¡Gracias! 🎉",
     thanksBody: "Completaste la prueba. Puedes cerrar esta pestaña.",
+    chromeTitle: "Abre esta prueba en Chrome",
+    chromeBody:
+      "El navegador Samsung Internet no puede abrir el prototipo de esta prueba. Toca el botón de abajo para continuar en Chrome.",
+    chromeOpen: "Abrir en Chrome",
+    chromeCopy: "Copiar enlace",
+    chromeCopied: "Enlace copiado",
+    chromeContinue: "Continuar de todos modos",
   },
 } as const
 
