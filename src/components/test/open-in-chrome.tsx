@@ -1,5 +1,5 @@
 "use client"
-import { useState, useSyncExternalStore } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
 import { Button } from "@/components/ui/button"
 import { ExternalLink, Copy, Check } from "lucide-react"
 import { chromeIntentUrl, isSamsungInternet } from "@/lib/browser"
@@ -17,20 +17,22 @@ export function useIsSamsungInternet(): boolean {
 }
 
 /**
- * Pede para abrir o teste no Chrome. O mesmo endereço é aberto lá (no meio do
- * teste o link já é o da sessão, então a pessoa continua de onde estava).
+ * Obriga a abrir o teste em outro navegador (Chrome). O mesmo endereço é aberto
+ * lá (no meio do teste o link já é o da sessão: a pessoa continua de onde
+ * estava). Tenta abrir sozinho ao aparecer; o botão fica para o caso de o
+ * celular exigir um toque.
  */
-export function OpenInChrome({
-  lang,
-  onContinueAnyway,
-  compact = false,
-}: {
-  lang: Lang
-  onContinueAnyway?: () => void
-  compact?: boolean
-}) {
+export function OpenInChrome({ lang, compact = false }: { lang: Lang; compact?: boolean }) {
   const s = tt(lang)
   const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    try {
+      window.location.href = chromeIntentUrl(window.location.href)
+    } catch {
+      /* bloqueado sem toque: fica o botão */
+    }
+  }, [])
 
   function open() {
     window.location.href = chromeIntentUrl(window.location.href)
@@ -63,15 +65,7 @@ export function OpenInChrome({
           {copied ? s.chromeCopied : s.chromeCopy}
         </Button>
       </div>
-      {onContinueAnyway && (
-        <button
-          type="button"
-          onClick={onContinueAnyway}
-          className="text-body-small text-on-surface-variant underline underline-offset-4"
-        >
-          {s.chromeContinue}
-        </button>
-      )}
+      <p className="text-body-small text-on-surface-variant">{s.chromeOther}</p>
     </div>
   )
 }
@@ -83,12 +77,11 @@ export function OpenInChrome({
  */
 export function SamsungGate({ lang, live, children }: { lang: Lang; live: boolean; children: React.ReactNode }) {
   const samsung = useIsSamsungInternet()
-  const [continued, setContinued] = useState(false)
-  if (!live || !samsung || continued) return <>{children}</>
+  if (!live || !samsung) return <>{children}</>
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-surface">
       <div className="w-full max-w-md rounded-[28px] bg-surface-container-low border border-outline-variant p-8">
-        <OpenInChrome lang={lang} onContinueAnyway={() => setContinued(true)} />
+        <OpenInChrome lang={lang} />
       </div>
     </div>
   )
