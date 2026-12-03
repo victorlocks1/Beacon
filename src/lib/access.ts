@@ -2,6 +2,11 @@ import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
 import { redirect } from "next/navigation"
 
+// Filtro Prisma: estudos que o usuário pode VER (dono ou membro).
+export function studyViewWhere(userId: string) {
+  return { OR: [{ ownerId: userId }, { members: { some: { userId } } }] }
+}
+
 // Acesso de VISUALIZAÇÃO a um estudo: dono OU membro convidado.
 // Redireciona se não estiver logado ou não tiver acesso.
 export async function requireStudyView(studyId: string) {

@@ -1,6 +1,7 @@
 "use server"
 import { prisma } from "@/lib/db"
 import { auth } from "@/lib/auth"
+import { studyViewWhere } from "@/lib/access"
 import {
   extractCountedClicks,
   clickContentPoint,
@@ -76,7 +77,7 @@ export async function getOverlayPoints(
     const session = await auth()
     if (!session?.user?.id) return { ok: false, error: "unauthorized" }
     const screen = await prisma.screen.findFirst({
-      where: { id: screenId, prototype: { study: { id: studyId, ownerId: session.user.id } } },
+      where: { id: screenId, prototype: { study: { id: studyId, ...studyViewWhere(session.user.id) } } },
       select: {
         figmaNodeId: true,
         width: true,
@@ -171,7 +172,7 @@ export async function getScrollStrips(
 
     // a tela precisa pertencer a um estudo do usuário
     const screen = await prisma.screen.findFirst({
-      where: { id: screenId, prototype: { study: { id: studyId, ownerId: session.user.id } } },
+      where: { id: screenId, prototype: { study: { id: studyId, ...studyViewWhere(session.user.id) } } },
       select: {
         figmaNodeId: true,
         width: true,

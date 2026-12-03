@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { prisma } from "@/lib/db"
 import Link from "next/link"
+import { buttonVariants } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CreateProjectDialog } from "@/components/project/create-project-dialog"
 import { ProjectCardMenu } from "@/components/project/project-card-menu"
@@ -65,16 +66,25 @@ export default async function ProjectsPage() {
           <h2 className="text-title-large text-on-surface mb-5">Compartilhados comigo</h2>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {shared.map((m) => (
-              <Link
+              <div
                 key={m.id}
-                href={`/studies/${m.study.id}/review`}
-                className="rounded-3xl bg-surface-container-low border border-outline-variant p-6 block transition-shadow hover:elevation-2"
+                className="relative rounded-3xl bg-surface-container-low border border-outline-variant p-6 transition-shadow hover:elevation-2"
               >
-                <h3 className="text-title-large text-on-surface truncate">{m.study.title}</h3>
-                <p className="text-body-small text-on-surface-variant mt-1">
-                  por {m.study.owner.name ?? m.study.owner.email}
-                </p>
-              </Link>
+                <Link href={`/studies/${m.study.id}/review`} className="block">
+                  <h3 className="text-title-large text-on-surface truncate">{m.study.title}</h3>
+                  <p className="text-body-small text-on-surface-variant mt-1">
+                    por {m.study.owner.name ?? m.study.owner.email}
+                  </p>
+                </Link>
+                <div className="mt-4 flex gap-2">
+                  <Link href={`/studies/${m.study.id}/review`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                    Revisão
+                  </Link>
+                  <Link href={`/studies/${m.study.id}/results`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                    Resultados
+                  </Link>
+                </div>
+              </div>
             ))}
           </div>
         </div>

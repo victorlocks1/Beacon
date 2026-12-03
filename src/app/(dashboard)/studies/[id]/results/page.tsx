@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth"
+import { studyViewWhere } from "@/lib/access"
 import { prisma } from "@/lib/db"
 import { redirect, notFound } from "next/navigation"
 import Link from "next/link"
@@ -26,8 +27,9 @@ export default async function ResultsOverviewPage({
   const session = await auth()
   if (!session?.user?.id) redirect("/login")
 
-  const study = await prisma.study.findUnique({
-    where: { id, ownerId: session.user.id },
+  // Dono OU membro (membro vê os resultados só para leitura)
+  const study = await prisma.study.findFirst({
+    where: { id, ...studyViewWhere(session.user.id) },
     include: {
       blocks: {
         where: { type: "mission" },
@@ -46,6 +48,7 @@ export default async function ResultsOverviewPage({
     },
   })
   if (!study) notFound()
+  const isOwner = study.ownerId === session.user.id
 
   const missions = study.blocks
     .map((b) => b.mission)
@@ -319,7 +322,7 @@ export default async function ResultsOverviewPage({
     <div className="max-w-7xl mx-auto">
       <div className="flex items-center gap-3 mb-8">
         <Link
-          href={`/studies/${id}`}
+          href={isOwner ? `/studies/${id}` : `/studies/${id}/review`}
           className={buttonVariants({ variant: "ghost", size: "icon" })}
         >
           <ArrowLeft className="h-4 w-4" />
@@ -335,10 +338,11 @@ export default async function ResultsOverviewPage({
           </Badge>
           <MetricInfo text={`Iniciaram = pessoas que clicaram em "Empezar" e começaram o teste (inclui quem desistiu no meio, quem só abriu, e testes internos seus). Concluíram = chegaram até o final, respondendo todas as etapas. Aqui: ${finishedSessions} de ${study._count.sessions}${study._count.sessions ? ` (${Math.round((finishedSessions / study._count.sessions) * 100)}%)` : ""} completaram o teste inteiro.`} />
         </div>
-        {screensMissingImage > 0 && (
+        {/* baixar imagens (gasta cota do Figma do dono) e zerar dados: só o dono */}
+        {isOwner && screensMissingImage > 0 && (
           <FigmaImagesAutoLoad studyId={id} pending={screensMissingImage} />
         )}
-        <ResetDataButton studyId={id} sessionCount={study._count.sessions} />
+        {isOwner && <ResetDataButton studyId={id} sessionCount={study._count.sessions} />}
       </div>
 
       <Tabs defaultValue="missions">

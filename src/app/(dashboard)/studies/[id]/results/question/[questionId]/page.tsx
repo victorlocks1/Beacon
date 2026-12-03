@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth"
+import { studyViewWhere } from "@/lib/access"
 import { redirect, notFound } from "next/navigation"
 import { prisma } from "@/lib/db"
 import Link from "next/link"
@@ -18,8 +19,8 @@ export default async function QuestionResultsPage({
     where: {
       id: questionId,
       OR: [
-        { block: { study: { id, ownerId: session.user.id } } },
-        { mission: { block: { study: { id, ownerId: session.user.id } } } },
+        { block: { study: { id, ...studyViewWhere(session.user.id) } } },
+        { mission: { block: { study: { id, ...studyViewWhere(session.user.id) } } } },
       ],
     },
     include: {

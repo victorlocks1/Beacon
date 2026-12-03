@@ -2,7 +2,7 @@ import { requireStudyView } from "@/lib/access"
 import { prisma } from "@/lib/db"
 import Link from "next/link"
 import { buttonVariants } from "@/components/ui/button"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, BarChart3 } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { type Lang } from "@/lib/i18n"
 import { CommentsBoard, type BoardComment } from "@/components/comments/comments-board"
@@ -97,6 +97,13 @@ export default async function ReviewPage({
             Revisão{isOwner ? "" : " — compartilhado com você"}
           </p>
         </div>
+        <Link
+          href={`/studies/${studyId}/results`}
+          className={buttonVariants({ variant: "outline", size: "sm" }) + " ml-auto"}
+        >
+          <BarChart3 className="h-4 w-4 mr-2" />
+          Resultados
+        </Link>
       </div>
 
       {study.blocks.length === 0 ? (

@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth"
+import { studyViewWhere } from "@/lib/access"
 import { prisma } from "@/lib/db"
 import { redirect, notFound } from "next/navigation"
 import Link from "next/link"
@@ -44,7 +45,7 @@ export default async function MissionResultsPage({
   if (!session?.user?.id) redirect("/login")
 
   const mission = await prisma.mission.findFirst({
-    where: { id: missionId, block: { study: { id, ownerId: session.user.id } } },
+    where: { id: missionId, block: { study: { id, ...studyViewWhere(session.user.id) } } },
     include: {
       questions: {
         orderBy: { order: "asc" },
@@ -69,6 +70,7 @@ export default async function MissionResultsPage({
   if (!mission) notFound()
 
   const study = mission.block.study
+  const isOwner = study.ownerId === session.user.id
   const deviceType = (study.deviceType ?? "desktop") as
     | "desktop"
     | "tablet"
@@ -630,7 +632,8 @@ export default async function MissionResultsPage({
           <p className="text-label-medium text-on-surface-variant">RESULTADOS DA MISSÃO</p>
           <h1 className="text-headline-small text-on-surface truncate">{mission.task}</h1>
         </div>
-        {screensMissingImage > 0 && (
+        {/* baixar imagens gasta a cota do Figma do dono: só o dono dispara */}
+        {isOwner && screensMissingImage > 0 && (
           <FigmaImagesAutoLoad studyId={id} pending={screensMissingImage} />
         )}
         {startedSessionIds.size > 0 && (

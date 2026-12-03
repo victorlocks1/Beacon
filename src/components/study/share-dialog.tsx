@@ -128,7 +128,7 @@ export function ShareDialog({
 
           <div className="space-y-6">
             <p className="text-body-small text-on-surface-variant -mt-2">
-              Quem entrar pode <strong>ver o protótipo e comentar</strong> — não edita o estudo.
+              Quem entrar pode <strong>ver o protótipo, os resultados e comentar</strong> — não edita o estudo.
             </p>
 
             {/* Link */}
